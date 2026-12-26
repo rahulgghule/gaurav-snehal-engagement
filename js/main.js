@@ -313,17 +313,17 @@
   drop(); addEventListener('resize', drop);
 
   /* ---------- the film plays by itself ----------
-     After the card has opened the page drifts on, slowly where there is something to read and a little faster in between.
+     The page drifts on while the card is still opening, slowly where there is something to read and a little faster in between.
      Any touch, wheel, key or click stops it at once; three quiet seconds later it eases off again from wherever the guest is.
      At the bottom it is over for good. */
-  const auto = { ready: false, over: false, playing: false };
+  const auto = { over: false, playing: false };
   const autoplay = () => {
     const QUIET = 3, SLOW = .75, FAST = 3.4, DRIVE = 2.5, signs = ['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'keydown'], opt = { passive: true, capture: true };
-    let quiet = 0, fingers = 0, pos = 0, last = scrollY, gain = 0;
+    let quiet = QUIET, fingers = 0, pos = 0, last = scrollY, gain = 0;
     const giveWay = () => { quiet = 0; gain = 0; auto.playing = false; };
     const sign = e => { if (e.touches) fingers = e.touches.length; giveWay(); };
     // film percent per second: slowest at the resting point of each scene
-    const pace = p => { const d = Math.min(1, Math.min(...ORDER.map(k => Math.abs(p - REST[k]))) / 5.5); return SLOW + ((p > 64 && p < 78 ? DRIVE : FAST) - SLOW) * d * d * (3 - 2 * d); };
+    const pace = p => { const d = Math.min(1, Math.min(...ORDER.map(k => Math.abs(p - REST[k]))) / 5.5); const low = p < 6 ? 1.2 : SLOW; return low + ((p > 64 && p < 78 ? DRIVE : FAST) - low) * d * d * (3 - 2 * d); };
     const finish = () => { auto.over = true; auto.playing = false; gsap.ticker.remove(step); signs.forEach(n => removeEventListener(n, sign, opt)); document.removeEventListener('visibilitychange', giveWay); };
     const step = (t, ms) => {
       const dt = Math.min(ms, 100) / 1000, y = scrollY, end = document.documentElement.scrollHeight - innerHeight;
@@ -332,7 +332,7 @@
       if (auto.playing && Math.abs(y - pos) > 3) { if (y > end - 100 && pos > y) return finish(); giveWay(); }   // something else moved the page: a scrollbar, a button, a turn of the phone
       if (!auto.playing) {
         if (fingers || y !== last) quiet = 0; else quiet += dt;                  // a flick still gliding is not quiet yet
-        last = y; if (!auto.ready || quiet < QUIET || document.hidden) return;
+        last = y; if (quiet < QUIET || document.hidden) return;
         auto.playing = true; pos = y;
       }
       gain = Math.min(1, gain + dt / 1.8);
@@ -364,15 +364,15 @@
 
     await await tapped; clearTimeout(z); fresh(); scrollTo(0, 0);
     // the seal gives way, the drawing splits, and the two doors swing toward the guest
-    gate.classList.remove('wait'); gate.classList.add('opening'); stage.inert = false;
+    gate.classList.remove('wait'); gate.classList.add('opening'); gate.style.pointerEvents = 'none'; stage.inert = false;
     gsap.timeline({ onComplete() { gate.remove(); gsap.set(stage, { clearProps: 'transform,willChange' }); } })
       .to('#open', { scale: .9, duration: .16, ease: 'power1.out' }, 0).to('#open', { scale: 1.7, autoAlpha: 0, duration: .55, ease: 'power2.in' }, .16)
       .to('.gate .wreath', { scale: 1.06, duration: .7, ease: 'sine.inOut' }, .1)
       .to('.l-left', { rotationY: -118, duration: 2.3, ease: 'power2.inOut' }, .55).to('.l-right', { rotationY: 118, duration: 2.3, ease: 'power2.inOut' }, .55)
       .to('.leaf', { opacity: 0, duration: .5, ease: 'none' }, 2.1)
       .fromTo(stage, { scale: 1.12, transformOrigin: '50% 40%' }, { scale: 1, duration: 2.6, ease: 'power2.out' }, .55);
-    gsap.delayedCall(1.9, () => { lenis.start(); removeEventListener('keydown', keys); autoplay(); });
-    const o = { v: 0 }; intro = 0; t = gsap.timeline({ delay: .75, onComplete: () => gsap.delayedCall(.8, () => { auto.ready = true; }) });
+    gsap.delayedCall(1.3, () => { lenis.start(); removeEventListener('keydown', keys); autoplay(); });
+    const o = { v: 0 }; intro = 0; t = gsap.timeline({ delay: .75 });
     t.to(o, { v: 1, duration: 2.6, ease: 'power2.inOut', onUpdate() { intro = o.v; moveLines(now); } }, 0)
       .from('.f-left img', { xPercent: -45, yPercent: -30, scale: .7, opacity: 0, duration: 1.9, ease: 'power3.out' }, .35)
       .from('.f-right img', { xPercent: 45, yPercent: -30, scale: .7, opacity: 0, duration: 1.9, ease: 'power3.out' }, .35)
@@ -381,7 +381,7 @@
       .from('.card-words .lead,.card-words .names span,.card-words .names i', { y: 26, opacity: 0, duration: 1.1, stagger: .16, ease: 'power3.out' }, 1.35)
       .to(FLY, { on: 1, duration: 2.6, stagger: .25, ease: 'power2.inOut' }, 1.5)
       .to([cue, '.tool'], { opacity: 1, duration: .8 }, 2.3);
-    const skip = () => { if (scrollY > 8) { t.progress(1); intro = 1; removeEventListener('scroll', skip); } }; addEventListener('scroll', skip, { passive: true });
+    const skip = () => { if (scrollY > 8 && !auto.playing) { t.progress(1); intro = 1; removeEventListener('scroll', skip); } }; addEventListener('scroll', skip, { passive: true });
   }).catch(e => { console.error(e); simple(); });   // whatever goes wrong, the guest still gets an invitation
   window.isFilm = 1;
 })();
