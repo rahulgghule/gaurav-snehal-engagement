@@ -318,7 +318,7 @@
      At the bottom it is over for good. */
   const auto = { over: false, playing: false };
   const autoplay = () => {
-    const QUIET = 3, SLOW = .75, FAST = 3.4, DRIVE = 2.5, signs = ['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'keydown'], opt = { passive: true, capture: true };
+    const QUIET = 3, SLOW = 2.4, FAST = 3.4, DRIVE = 2.5, signs = ['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'keydown'], opt = { passive: true, capture: true };
     let quiet = QUIET, fingers = 0, pos = 0, last = scrollY, gain = 0;
     const giveWay = () => { quiet = 0; gain = 0; auto.playing = false; };
     const sign = e => { if (e.touches) fingers = e.touches.length; giveWay(); };
