@@ -1,0 +1,11 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gaurav and Snehal//Engagement//EN
+BEGIN:VEVENT
+UID:engagement-20261231@gaurav-snehal
+DTSTAMP:20261226T000000Z
+DTSTART:20261231T060000Z
+SUMMARY:Engagement of Gaurav & Snehal
+LOCATION:Venkatesh Hall (Vyanktesh Resort)\, near Rahuri Station Road\, Rahuri
+END:VEVENT
+END:VCALENDAR
