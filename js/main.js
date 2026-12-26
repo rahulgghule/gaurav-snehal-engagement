@@ -5,7 +5,7 @@
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const NS = 'http://www.w3.org/2000/svg', stage = $('#stage'), M = window.VENUE_MAP;
   const route = $('#route'), glow = $('#routeGlow'), all = $('#routeAll'), mapEl = $('#map'), hall = $('#hall'), car = $('#car'), arrive = $('#arrive'), trail = $('#trail');
-  const W = () => stage.clientWidth || innerWidth, H = () => stage.clientHeight;
+  const W = () => stage.clientWidth || innerWidth, screenBox = $('#screen'), H = () => screenBox.clientHeight, FULL = () => stage.clientHeight;
 
   /* ---------- things that stand on the map (map is 1000 x 1500) ---------- */
   [route, glow, all].forEach(e => e.setAttribute('d', M.route));
@@ -17,6 +17,7 @@
     arrive.style.left = VX / 10 + '%'; arrive.style.top = (HALL.y - HALL.h + 10) / 15 + '%'; };
   seat(); hall.addEventListener('load', seat);
 
+  if (window.isLost && !document.documentElement.classList.contains('still')) return;   // the page is about to load again
   if (document.documentElement.classList.contains('still')) {          // reduced motion: a calm page
     const fit = () => { const w = Math.min(560, W()), mw = w * 2.1, k = mw / 1000; mapEl.style.setProperty('--mw', mw);
       mapEl.style.transform = `translate(${w / 2 - VX * k}px,${w * .62 - VY * k}px)`; };
@@ -42,7 +43,7 @@
   function drawLines() {
     const w = W(), h = H(), u = $('#names .amp').offsetWidth / 26, cx = w / 2, sh = $('#names .amp').offsetTop + $('#names .amp').offsetHeight / 2;
     const i = 4.2 * u, r = 2.2 * u, ar = 12.5 * u;
-    const frame = `M${cx} ${h - i}H${i + r}Q${i} ${h - i} ${i} ${h - i - r}V${i + r}Q${i} ${i} ${i + r} ${i}H${cx}`;
+    const tall = FULL(), frame = `M${i} ${tall}V${i + r}Q${i} ${i} ${i + r} ${i}H${cx}`;
     const come = `M${cx - 30 * u} -30C${cx - 62 * u} ${sh * .5} ${cx - 50 * u} ${sh} ${cx - ar} ${sh}`;
     const up = `M${cx - ar} ${sh}A${ar} ${ar} 0 0 1 ${cx} ${sh - ar}`, down = `M${cx - ar} ${sh}A${ar} ${ar} 0 0 0 ${cx} ${sh + ar}`;
     const hb = $('.heart'), ht = hb.offsetTop + hb.offsetHeight * 352 / 1536, drop = `M${cx} -30V${ht}`;
@@ -50,10 +51,10 @@
     const ey = (y0 + y1) / 2, erx = 42 * u, ery = (y1 - y0) / 2 + 11 * u;
     const date = `M${cx} -30V${ey - ery}A${erx} ${ery} 0 0 0 ${cx} ${ey + ery}`;
     view = { w, h, u, cx, sh, ar, ey, erx, ery, hx: hb.offsetLeft, hy: hb.offsetTop, hk: hb.offsetWidth / 1024 };
-    thread.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    thread.setAttribute('viewBox', `0 0 ${w} ${tall}`);
     thread.innerHTML = '<defs><linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a67f1d"/><stop offset=".5" stop-color="#dcbf5e"/><stop offset="1" stop-color="#b08a24"/></linearGradient></defs>';
     //         path   draw from..to   leave from..to   who leads a butterfly
-    lines = [[frame, -2, -1, 1.5, 9], [come, 9, 15.5, 22, 27, 1], [up, 15.5, 18, 22, 26], [down, 15.5, 18, 22, 26], [drop, 26, 29.5, 34, 39], [date, 45.5, 53, 57.5, 61.5, 1], [frame, 87.5, 95.5, 200, 201, 1]].map(([p, a0, a1, b0, b1, lead]) => {
+    lines = [[frame, -2, -1, 1.5, 9], [come, 9, 15.5, 22, 27, 1], [up, 15.5, 18, 22, 26], [down, 15.5, 18, 22, 26], [drop, 26, 29.5, 29.6, 32.6], [date, 45.5, 53, 57.5, 61.5, 1], [frame, 87.5, 95.5, 200, 201, 1]].map(([p, a0, a1, b0, b1, lead]) => {
       const els = [0, 1].map(m => { const el = document.createElementNS(NS, 'path');
         el.setAttribute('d', p); el.setAttribute('fill', 'none'); el.setAttribute('stroke', p === drop ? '#c2a03c' : 'url(#au)'); el.setAttribute('stroke-width', Math.max(1.8, u * .55)); el.setAttribute('stroke-linecap', 'round');
         if (m) el.setAttribute('transform', `translate(${w} 0) scale(-1 1)`); thread.append(el); return el; });
@@ -96,7 +97,7 @@
       [0, cx + s * (w > h ? w / 2 - 34 * u : 33 * u), h * (i ? .375 : .345), 1], [4, cx + s * 24 * u, h * .5, 1.05], [9, cx + s * 30 * u, -4 * u, 1.1],
       [15.5, cx + s * ar, sh, 1], [18, cx + s * (ar + 7 * u), sh - 4 * u, 1], [22, cx + s * (ar + 9 * u), sh + 3 * u, 1], [26, cx + s * 20 * u, h * .1, 1.2],
       [28.5, view.hx + (512 + s * 10) * view.hk, view.hy + 352 * view.hk, .9], [35.5, cx + s * 4 * u, view.hy + 1330 * view.hk, .9],
-      [38, cx + s * 40 * u, h * .4, .9], [42, cx + s * 41 * u, h * .33, .9], [45.5, cx + s * 8 * u, -6 * u, 1.3],
+      [38, cx + s * 31 * u, h * .4, .9], [42, cx + s * 30 * u, h * .37, .9], [45.5, cx + s * 8 * u, -6 * u, 1.3],
       [53, cx + s * 5 * u, ey + ery, .9], [55.5, cx + s * 36 * u, ey + ery * .72, .9], [58.5, cx + s * 30 * u, h * .3, 1.2], [63, cx + s * 12 * u, h * .3, .8],
       [68, cx + s * 16 * u, h * (i ? .25 : .2), .62], [78, cx + s * 30 * u, h * (i ? .2 : .24), .7], [81, cx + s * 33 * u, h * (i ? .17 : .2), .75], [87.5, cx + s * 8 * u, h + 4 * u, 1.2],
       [95.5, cx + s * 4 * u, 4.2 * u, .9], [100, cx + s * (w > h ? w / 2 - 34 * u : 37 * u), h * (i ? .345 : .325), .9]]; });
@@ -160,7 +161,7 @@
     };
     tl.set({}, {}, 100);
     ft('.wash', { yPercent: 0, scale: 1.12 }, { yPercent: -5, scale: 1.12 }, 0, 100);
-    const m0 = low ? 60 : 0, m1 = low ? 60 : 46;
+    const m0 = low ? 60 : 0, m1 = low ? 60 : 30;
     // a blossom drifts past, close to the lens
     const pass = (g, t0, t1, x0, x1, r, up = 1) => { const y0 = up ? h * 1.08 : -70 * u, y1 = up ? -80 * u : h * 1.1;
       ft(g, { x: x0 * u, y: y0, xPercent: -50, rotation: r, autoAlpha: 1 }, { x: x1 * u, y: y1, xPercent: -50, rotation: -r, autoAlpha: 1 }, t0, t1); tl.set(g, { autoAlpha: 0 }, t1); };
@@ -189,12 +190,12 @@
     ft('.hills', { opacity: 0, scale: 1.45 }, { opacity: 1, scale: 1.2 }, 24.5, 31, 'power1.out');
     ft('.hills', { scale: 1.2, yPercent: 0 }, { scale: 1.02, yPercent: -3 }, 31, 47);
     ft('.hills', { opacity: 1 }, { opacity: 0 }, 43.5, 48);
-    ft('.say', { y: 8 * u, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1 }, 31.5, 35, 'power2.out');
+    ft('.say', { y: 8 * u, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1 }, 32.4, 35.6, 'power2.out');
     ft('.rings-couple', { xPercent: -50, x: 0, yPercent: 22, scale: .92 }, { xPercent: -50, yPercent: 0, scale: 1 }, 33, 38.5, 'power2.out'); ft('.rings-couple', { opacity: 0 }, { opacity: 1 }, 33, 35);
     ft('.f-meadow', { yPercent: 104, scale: 1.15 }, { yPercent: m1, scale: 1.05 }, 25.5, 33, 'power2.out');
     ft('.heart', { scale: 1, opacity: 1 }, { scale: 3.1, opacity: 1 }, 41.5, 47.5, 'power2.in'); ft('.heart', { opacity: 1 }, { opacity: 0 }, 45, 47.5);
     ft('.rings-couple', { scale: 1 }, { scale: 1.55 }, 41.5, 47, 'power2.in'); ft('.rings-couple', { opacity: 1 }, { opacity: 0 }, 43, 46.2);
-    ft('.say', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.4 }, 41.5, 44.5, 'power1.in');
+    ft('.say', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.12 }, 41, 42.8);
     ft('.f-meadow', { yPercent: m1, scale: 1.05 }, { yPercent: 110, scale: 1.7 }, 41, 46.5, 'power1.in');
     pass('.g3', 41, 48, 50, 44, 34); pass('.g4', 42.5, 49, -52, -46, -30);
 
@@ -202,7 +203,7 @@
     ft('.toran', { y: -46 * u, rotation: -3 }, { y: 0, rotation: 0 }, 45.5, 51.5, 'back.out(1.5)');
     ft('.vine-l', { '--g': -20, y: 40 }, { '--g': 80, y: 0 }, 45, 53, 'power1.out');
     ft('.vine-r', { '--g': -20, y: 40 }, { '--g': 80, y: 0 }, 45, 53, 'power1.out');
-    ft('.f-meadow', { yPercent: 110, scale: 1.2 }, { yPercent: m1 + 10, scale: 1 }, 47.5, 54, 'power2.out');
+    ft('.f-meadow', { yPercent: 110, scale: 1.2 }, { yPercent: m1 + 8, scale: 1 }, 47.5, 54, 'power2.out');
     blooms.forEach(b => ft(b, { x: b._x, y: b._y, scale: 0, rotation: 140 * b._m }, { x: b._x, y: b._y, scale: 1, rotation: 0 }, b._t, b._t + 2.4, 'back.out(1.7)'));
     ft('.day', { y: 5 * u, opacity: 0 }, { y: 0, opacity: 1 }, 47, 49.5, 'power2.out');
     ft('.num span:first-child', { x: -30 * u, rotation: -24, opacity: 0 }, { x: 0, rotation: 0, opacity: 1 }, 47.5, 52, 'back.out(1.3)');
@@ -210,7 +211,7 @@
     ft('.month', { y: 5 * u, opacity: 0 }, { y: 0, opacity: 1 }, 50, 52.5, 'power2.out');
     ft('.time', { y: 5 * u, opacity: 0 }, { y: 0, opacity: 1 }, 51, 53.5, 'power2.out');
     ft('.date .btn', { autoAlpha: 0 }, { autoAlpha: 1 }, 52.8, 54.5);
-    ft('.f-meadow', { yPercent: m1 + 10, scale: 1 }, { yPercent: 112, scale: 1.2 }, 57, 61, 'power1.in');
+    ft('.f-meadow', { yPercent: m1 + 8, scale: 1 }, { yPercent: 112, scale: 1.2 }, 57, 61, 'power1.in');
     ft('.s-date', { yPercent: 0, opacity: 1 }, { yPercent: -10, opacity: 0 }, 59, 62, 'power1.in');
 
     // 5. down through the clouds, onto the road
@@ -254,14 +255,13 @@
     const p = now = lineTo();
     for (const id in LIVE) { const on = p >= LIVE[id][0] && p < LIVE[id][1], e = document.getElementById(id); if (e._on !== on) { e._on = on; e.style.visibility = on ? 'visible' : 'hidden'; } }
     moveLines(p); if (p > 25 && p < 48) drawHeart(ease(part(p, 28.5, 36.2))); if (p > 58 && p < 87) moveMap(p);
-    const m = (p > 11 && p < 62) || p > 91; if (mini._on !== m) { mini._on = m; gsap.to(mini, { autoAlpha: m ? 1 : 0, duration: .4, overwrite: true }); }
     hint(p);
   }
 
   /* ---------- petals in the air, a little depth when the phone or pointer moves ---------- */
   function air() {
-    const c = $('#petals'), x = c.getContext('2d'), pics = Array.from({ length: 12 }, (_, i) => { const im = new Image(); im.src = `assets/petal-${i}.webp`; return im; });
-    let w, h, k; const size = () => { k = Math.min(devicePixelRatio, 1.5); w = W(); h = H(); c.width = w * k; c.height = h * k; }; size(); new ResizeObserver(size).observe(stage);
+    const c = $('#petals'), x = c.getContext('2d'), pics = Array.from({ length: 12 }, (_, i) => { const im = new Image(); im.onerror = () => { if (!im._r) { im._r = 1; setTimeout(() => im.src = `assets/petal-${i}.webp?again=1`, 1500); } }; im.src = `assets/petal-${i}.webp`; return im; });
+    let w, h, k; const size = () => { k = Math.min(devicePixelRatio, 1.5); w = W(); h = FULL(); c.width = w * k; c.height = h * k; }; size(); new ResizeObserver(size).observe(stage);
     const N = w < 700 ? 15 : 26, R = Math.random, P = Array.from({ length: N }, (_, i) => ({ x: R(), y: R(), z: .35 + R() * R() * 1.1, r: R() * 6.3, s: (R() - .5) * .9, f: R() * 6.3, i: i % 12 }));
     let push = 0, tx = 0, ty = 0, px = 0, py = 0;
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
@@ -279,10 +279,42 @@
     });
   }
 
+  /* ---------- the buttons ---------- */
+  const drop = () => { const extra = Math.min(Math.max(0, innerHeight - H()), 120); stage.style.setProperty('--drop', extra + 'px'); };
+  drop(); addEventListener('resize', drop);
+  const note = $('#note'); let noteT; const say = t => { note.textContent = t; note.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => note.classList.remove('on'), 4200); };
+
+  // music: starts softly with the first tap (browsers allow no sound before one), then the button decides
+  const song = $('#song'), music = $('#music'), LOUD = .55; let wanted = null, fade;
+  const label = (b, t) => { b.setAttribute('aria-label', t); b.title = t; };
+  const face = on => { music.classList.toggle('on', on); music.setAttribute('aria-pressed', on); label(music, on ? 'Pause music' : 'Play music'); };
+  const play = async () => { wanted = true; face(true); fade?.kill(); try { if (song.error) song.load(); song.volume = 0; await song.play(); if (!wanted) return song.pause(); fade = gsap.to(song, { volume: LOUD, duration: 2.5 }); }
+    catch (e) { if (e.name === 'AbortError') return; face(false); wanted = null; if (e.name !== 'NotAllowedError') say('The music could not be loaded. Please try again.'); } };
+  const hush = () => { wanted = false; face(false); fade?.kill(); fade = gsap.to(song, { volume: 0, duration: .5, onComplete: () => song.pause() }); };
+  music.addEventListener('click', () => wanted ? hush() : play());
+  addEventListener('click', e => { if (wanted === null && !e.target.closest('#music,.scene a')) play(); });
+  document.addEventListener('visibilitychange', () => { if (!wanted) return; document.hidden ? song.pause() : song.play().catch(() => { wanted = null; face(false); }); });
+  song.addEventListener('pause', () => { if (!document.hidden && wanted) { wanted = false; face(false); } });
+
+  // full screen, where the browser has it
+  const full = $('#full'), root = document.documentElement, ask = root.requestFullscreen || root.webkitRequestFullscreen, inFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const NO = 'This browser has no full screen. Scroll a little and its bars will tuck away.';
+  full.addEventListener('click', async () => {
+    if (inFull()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (!ask) return say(NO); try { await ask.call(root, { navigationUI: 'hide' }); } catch { say(NO); }
+  });
+  const fullFace = () => { const on = !!inFull(); full.classList.toggle('on', on); label(full, on ? 'Leave full screen' : 'Full screen'); };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, fullFace));
+
   /* ---------- opening ---------- */
-  const first = $$('.wash,.couple,.f img,.ring-of-flowers img').map(i => i.decode().catch(() => {}));
-  Promise.race([Promise.all([...first, document.fonts.load('40px "Great Vibes"'), document.fonts.load('20px Rosarivo')]), new Promise(r => setTimeout(r, 5000))]).then(() => {
-    build(); air(); stage.classList.add('on'); document.documentElement.classList.add('open');
+  // a picture lost on a weak signal is asked for again, up to four times
+  const again = i => { const n = i._try = (i._try || 0) + 1; if (n > 4) return; const src = i.getAttribute('src').replace(/[?&]again=\d/, '');
+    setTimeout(() => { i.src = src + (src.includes('?') ? '&' : '?') + 'again=' + n; }, 500 * n * n); };
+  stage.addEventListener('error', e => { if (e.target.tagName === 'IMG') again(e.target); }, true);
+  $$('.stage img').forEach(i => { if (i.complete && !i.naturalWidth) again(i); });
+  const first = $$('.wash,.couple,.f img').map(i => i.decode().catch(() => {}));
+  Promise.race([Promise.all([...first, ...['40px "Great Vibes"', '20px Rosarivo'].map(f => document.fonts.load(f).catch(() => {}))]), new Promise(r => setTimeout(r, 5000))]).then(() => {
+    build(); air(); stage.classList.add('on'); try { sessionStorage.removeItem('gs-tries'); } catch {} document.documentElement.classList.add('open');
     const o = { v: 0 }, t = gsap.timeline();
     t.to(o, { v: 1, duration: 2.6, ease: 'power2.inOut', onUpdate() { intro = o.v; moveLines(now); } }, 0)
       .from('.f-left img', { xPercent: -45, yPercent: -30, scale: .7, opacity: 0, duration: 1.9, ease: 'power3.out' }, .35)
@@ -291,12 +323,12 @@
       .fromTo('.couple', { '--dy': '12%', opacity: 0 }, { '--dy': '0%', opacity: 1, duration: 1.5, ease: 'power2.out' }, 1)
       .from('.card-words .lead,.card-words .names span,.card-words .names i', { y: 26, opacity: 0, duration: 1.1, stagger: .16, ease: 'power3.out' }, 1.35)
       .to(FLY, { on: 1, duration: 2.6, stagger: .25, ease: 'power2.inOut' }, 1.5)
-      .to(cue, { opacity: 1, duration: .8 }, 2.3);
+      .to([cue, '.tool'], { opacity: 1, duration: .8 }, 2.3);
     // unpack the later pictures quietly, one after another, so no scene stutters when it arrives
     (async () => { for (const i of $$('.stage img')) { i.decoding = 'sync'; await i.decode().catch(() => {}); } })();
     const skip = () => { if (scrollY > 8) { t.progress(1); intro = 1; removeEventListener('scroll', skip); } }; addEventListener('scroll', skip, { passive: true });
-    // turning the phone rebuilds the film; the address bar hiding only stretches the gold lines to the new height
-    let z; new ResizeObserver(() => { clearTimeout(z); z = setTimeout(() => { if (W() !== wide) { build(); ScrollTrigger.refresh(); } else if (H() !== view.h) { drawLines(); tick(); } }, 160); }).observe(stage);
+    // turning the phone or going full screen rebuilds the film and returns to the same moment; the address bar changes nothing
+    let z; new ResizeObserver(() => { clearTimeout(z); z = setTimeout(() => { if (W() !== wide || H() !== view.h) { const p = now; build(); ScrollTrigger.refresh(); __film.seek(p); } else { drawLines(); tick(); } }, 160); }).observe(screenBox);
     window.__film = { now: () => tl.time(), seek: p => lenis.scrollTo(p / 100 * (ScrollTrigger.maxScroll(window) - 90), { immediate: true, force: true }) };
   });
 })();

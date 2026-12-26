@@ -10,19 +10,28 @@
 <meta property="og:description" content="Thursday, 31 December 2026, 11:30 AM. Venkatesh Hall, near Rahuri Station Road, Rahuri.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rahulgghule.github.io/gaurav-snehal-engagement/">
-<meta property="og:image" content="https://rahulgghule.github.io/gaurav-snehal-engagement/assets/share.jpg">
+<meta property="og:image" content="https://rahulgghule.github.io/gaurav-snehal-engagement/assets/share.jpg?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/flower-rose.webp">
+<script>
+/* a file lost on a weak signal: load the page again, at most twice, then show the simple version */
+function lost(){var k='gs-tries',n=2;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch(e){}
+  if(window.isLost)return;window.isLost=1;if(n<2)setTimeout(function(){location.reload()},900*(n+1));else document.documentElement.className='still'}
+</script>
 <link rel="preload" href="assets/fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="preload" href="assets/left.webp" as="image" fetchpriority="high">
+<link rel="preload" href="assets/right.webp" as="image" fetchpriority="high">
+<link rel="preload" href="assets/meadow.webp" as="image" fetchpriority="high">
+<link onerror="lost()" rel="stylesheet" href="css/style.css?v=6">
 <script>document.documentElement.className = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calm/.test(location.search) ? 'still' : 'film';</script>
 <noscript><style>.film .stage{position:static;opacity:1}.film .scene{position:relative;visibility:visible}</style></noscript>
 </head>
 <body>
 <main class="stage" id="stage">
+  <div id="screen" aria-hidden="true"></div>
 
   <div class="sky" aria-hidden="true">
     <img fetchpriority="high" class="wash" src="assets/wash.webp?v=3" alt="">
@@ -37,7 +46,7 @@
       <p class="lead">You are invited to the engagement of</p>
       <h1 class="names"><span>Gaurav</span> <i>&amp;</i> <span>Snehal</span></h1>
     </div>
-    <img fetchpriority="high" class="couple" src="assets/couple-card.webp?v=3" alt="Painted portrait of Gaurav in an ivory sherwani and Snehal in a rose pink ghagra, holding white flowers">
+    <img fetchpriority="high" class="couple" src="assets/couple-card.webp?v=5" alt="Painted portrait of Gaurav in an ivory sherwani and Snehal in a rose pink ghagra, holding white flowers">
   </section>
 
   <!-- the names -->
@@ -50,8 +59,8 @@
   <!-- the ring -->
   <section class="scene s-ring" id="ring" aria-label="The engagement">
     <div class="heart"><canvas id="heart" aria-hidden="true"></canvas><img fetchpriority="low" id="heartArt" src="assets/heart.webp" alt="" aria-hidden="true"></div>
-    <p class="say">invite you to join<br>their engagement<br>ceremony</p>
-    <img fetchpriority="low" class="rings-couple" src="assets/couple-ring.webp?v=3" alt="Gaurav places a ring on Snehal's finger">
+    <p class="say">invite you to join<br>their engagement ceremony</p>
+    <img fetchpriority="low" class="rings-couple" src="assets/couple-ring.webp?v=5" alt="Gaurav places a ring on Snehal's finger">
   </section>
 
   <!-- the date -->
@@ -108,14 +117,15 @@
       <p class="lead">We look forward to welcoming you</p>
       <p class="names small"><span>Gaurav</span> <i>&amp;</i> <span>Snehal</span></p>
       <p class="when">Thursday, 31 December 2026<br>11:30 AM</p>
+      <a class="btn quiet" id="mini" href="#venue">See the way</a>
     </div>
-    <img fetchpriority="low" class="namaste" src="assets/couple-namaste.webp?v=3" alt="Gaurav and Snehal in traditional Maharashtrian dress, greeting you with namaste">
+    <img fetchpriority="low" class="namaste" src="assets/couple-namaste.webp?v=5" alt="Gaurav and Snehal in traditional Maharashtrian dress, greeting you with namaste">
   </section>
 
   <!-- painted flowers in front of everything -->
   <div class="flora" aria-hidden="true">
-    <div class="ring-of-flowers"><img fetchpriority="high" src="assets/wreath.webp?v=3" alt=""></div>
-    <div class="f f-meadow"><img fetchpriority="high" src="assets/meadow.webp" alt=""></div>
+    <div class="ring-of-flowers"><img src="assets/wreath.webp?v=3" alt=""></div>
+    <div class="f f-meadow"><img class="floor" src="assets/meadow.webp" alt=""><img src="assets/meadow.webp" alt="" style="position:relative"></div>
     <div class="f f-left"><img fetchpriority="high" src="assets/left.webp" alt=""></div>
     <div class="f f-right"><img fetchpriority="high" src="assets/right.webp" alt=""></div>
   </div>
@@ -128,17 +138,26 @@
   <div class="fly fly-b" aria-hidden="true"><b></b><b></b></div>
   <div class="fly fly-r" aria-hidden="true"><b></b><b></b></div>
 
-  <a class="mini" id="mini" href="#venue">Venue</a>
   <button class="cue" id="cue" type="button">
     <span class="cue-text" id="cueText">Scroll to begin</span>
     <span class="cue-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle id="cueBar" cx="30" cy="30" r="27" pathLength="100"/><g class="chev"><path d="M20 22l10 9 10-9"/><path d="M20 31l10 9 10-9"/></g></svg></span>
   </button>
+  <button class="tool t-music" id="music" type="button" aria-label="Play music" aria-pressed="false" title="Play music">
+    <svg class="notes" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2.5V15.5"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2.1"/><ellipse cx="17.5" cy="15.5" rx="2.5" ry="2.1"/></svg>
+    <svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8"/><path d="M9.7 4v16"/><path d="M14.3 7v10"/><path d="M19 5v14"/></svg>
+  </button>
+  <button class="tool t-full" id="full" type="button" aria-label="Full screen" title="Full screen">
+    <svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+  </button>
+  <p class="note" id="note" role="status"></p>
 </main>
+<audio id="song" src="assets/music.mp3" loop preload="none"></audio>
 
-<script src="js/gsap.min.js"></script>
-<script src="js/ScrollTrigger.min.js"></script>
-<script src="js/lenis.min.js"></script>
-<script src="js/map-data.js"></script>
-<script src="js/main.js?v=3"></script>
+<script onerror="lost()" src="js/gsap.min.js"></script>
+<script onerror="lost()" src="js/ScrollTrigger.min.js"></script>
+<script onerror="lost()" src="js/lenis.min.js"></script>
+<script onerror="lost()" src="js/map-data.js"></script>
+<script onerror="lost()" src="js/main.js?v=6"></script>
 </body>
 </html>
