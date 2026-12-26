@@ -312,6 +312,36 @@
   const drop = () => { const extra = Math.min(Math.max(0, innerHeight - H()), 120); stage.style.setProperty('--drop', extra + 'px'); };
   drop(); addEventListener('resize', drop);
 
+  /* ---------- the film plays by itself ----------
+     After the card has opened the page drifts on, slowly where there is something to read and a little faster in between.
+     Any touch, wheel, key or click stops it at once; three quiet seconds later it eases off again from wherever the guest is.
+     At the bottom it is over for good. */
+  const auto = { ready: false, over: false, playing: false };
+  const autoplay = () => {
+    const QUIET = 3, SLOW = .75, FAST = 3.4, DRIVE = 2.5, signs = ['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'keydown'], opt = { passive: true, capture: true };
+    let quiet = 0, fingers = 0, pos = 0, last = scrollY, gain = 0;
+    const giveWay = () => { quiet = 0; gain = 0; auto.playing = false; };
+    const sign = e => { if (e.touches) fingers = e.touches.length; giveWay(); };
+    // film percent per second: slowest at the resting point of each scene
+    const pace = p => { const d = Math.min(1, Math.min(...ORDER.map(k => Math.abs(p - REST[k]))) / 5.5); return SLOW + ((p > 64 && p < 78 ? DRIVE : FAST) - SLOW) * d * d * (3 - 2 * d); };
+    const finish = () => { auto.over = true; auto.playing = false; gsap.ticker.remove(step); signs.forEach(n => removeEventListener(n, sign, opt)); document.removeEventListener('visibilitychange', giveWay); };
+    const step = (t, ms) => {
+      const dt = Math.min(ms, 100) / 1000, y = scrollY, end = document.documentElement.scrollHeight - innerHeight;
+      if (W() !== wide || H() !== view.h) { giveWay(); last = y; return; }       // the phone is turning; the page is being laid out again
+      if (y >= end - 2) return finish();
+      if (auto.playing && Math.abs(y - pos) > 3) { if (y > end - 100 && pos > y) return finish(); giveWay(); }   // something else moved the page: a scrollbar, a button, a turn of the phone
+      if (!auto.playing) {
+        if (fingers || y !== last) quiet = 0; else quiet += dt;                  // a flick still gliding is not quiet yet
+        last = y; if (!auto.ready || quiet < QUIET || document.hidden) return;
+        auto.playing = true; pos = y;
+      }
+      gain = Math.min(1, gain + dt / 1.8);
+      const film = end - 90; pos = Math.min(end, pos + pace(y / film * 100) * gain * gain * (3 - 2 * gain) * film / 100 * dt);
+      scrollTo(0, pos); last = scrollY;
+    };
+    signs.forEach(n => addEventListener(n, sign, opt)); document.addEventListener('visibilitychange', giveWay); gsap.ticker.add(step);
+  };
+
   /* ---------- opening ---------- */
   // a picture lost on a weak signal is asked for again, up to four times
   const again = i => { const n = i._try = (i._try || 0) + 1; if (n > 4) return; const src = i.getAttribute('src').replace(/[?&]again=\d/, '');
@@ -325,10 +355,12 @@
     // unpack the later pictures quietly, one after another, so no scene stutters when it arrives
     (async () => { for (const i of $$('.stage img')) { i.decoding = 'sync'; await i.decode().catch(() => {}); } })();
     let t, z;
-    const fresh = () => { if (W() === wide && H() === view.h) return; t && t.progress(1); const p = now; build(); ScrollTrigger.refresh(); __film.seek(p); };
+    // where the guest was while the screen last had the size the film was built for
+    let spot = 0; const same = () => W() === wide && H() === view.h; gsap.ticker.add(() => { if (same()) spot = tl.time(); });
+    const fresh = () => { if (same()) return; const p = spot; t && t.progress(1); build(); ScrollTrigger.refresh(); lenis.resize(); __film.seek(p); ScrollTrigger.update(); const s = ScrollTrigger.getAll()[0].getTween(); s && s.progress(1); };
     // turning the phone or going full screen rebuilds the film and returns to the same moment; the address bar changes nothing
     new ResizeObserver(() => { clearTimeout(z); z = setTimeout(fresh, 160); }).observe(screenBox);
-    window.__film = { now: () => tl.time(), seek: p => lenis.scrollTo(p / 100 * (ScrollTrigger.maxScroll(window) - 90), { immediate: true, force: true }) };
+    window.__film = { auto, now: () => tl.time(), seek: p => lenis.scrollTo(p / 100 * (ScrollTrigger.maxScroll(window) - 90), { immediate: true, force: true }) };
 
     await await tapped; clearTimeout(z); fresh(); scrollTo(0, 0);
     // the seal gives way, the drawing splits, and the two doors swing toward the guest
@@ -339,8 +371,8 @@
       .to('.l-left', { rotationY: -118, duration: 2.3, ease: 'power2.inOut' }, .55).to('.l-right', { rotationY: 118, duration: 2.3, ease: 'power2.inOut' }, .55)
       .to('.leaf', { opacity: 0, duration: .5, ease: 'none' }, 2.1)
       .fromTo(stage, { scale: 1.12, transformOrigin: '50% 40%' }, { scale: 1, duration: 2.6, ease: 'power2.out' }, .55);
-    gsap.delayedCall(1.9, () => { lenis.start(); removeEventListener('keydown', keys); });
-    const o = { v: 0 }; intro = 0; t = gsap.timeline({ delay: .75 });
+    gsap.delayedCall(1.9, () => { lenis.start(); removeEventListener('keydown', keys); autoplay(); });
+    const o = { v: 0 }; intro = 0; t = gsap.timeline({ delay: .75, onComplete: () => gsap.delayedCall(.8, () => { auto.ready = true; }) });
     t.to(o, { v: 1, duration: 2.6, ease: 'power2.inOut', onUpdate() { intro = o.v; moveLines(now); } }, 0)
       .from('.f-left img', { xPercent: -45, yPercent: -30, scale: .7, opacity: 0, duration: 1.9, ease: 'power3.out' }, .35)
       .from('.f-right img', { xPercent: 45, yPercent: -30, scale: .7, opacity: 0, duration: 1.9, ease: 'power3.out' }, .35)
