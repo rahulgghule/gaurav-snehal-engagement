@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gaurav & Snehal | Engagement, 31 December 2026</title>
-<meta name="description" content="Gaurav Gangaram Gayake and Snehal Shrikant Jadhav invite you to their engagement. Thursday, 31 December 2026, 11:30 AM, Venkatesh Hall, Rahuri.">
+<meta name="description" content="Gaurav and Snehal invite you to their engagement. Thursday, 31 December 2026, 11:30 AM, Venkatesh Hall, near Rahuri Station Road, Rahuri.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Gaurav & Snehal: you are invited to our engagement">
 <meta property="og:description" content="Thursday, 31 December 2026, 11:30 AM. Venkatesh Hall, near Rahuri Station Road, Rahuri.">
@@ -17,20 +17,19 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/flower-rose.webp">
 <link rel="preload" href="assets/fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=3">
 <script>document.documentElement.className = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calm/.test(location.search) ? 'still' : 'film';</script>
-<noscript><style>.film .stage{position:static}</style></noscript>
+<noscript><style>.film .stage{position:static;opacity:1}.film .scene{position:relative;visibility:visible}</style></noscript>
 </head>
 <body>
 <main class="stage" id="stage">
 
   <div class="sky" aria-hidden="true">
-    <img class="wash" src="assets/wash.webp" alt="">
-    <img class="hills" src="assets/hills.webp" alt="">
+    <img fetchpriority="high" class="wash" src="assets/wash.webp?v=3" alt="">
+    <img fetchpriority="low" class="hills" src="assets/hills.webp?v=3" alt="">
   </div>
-
   <canvas class="petals" id="petals" aria-hidden="true"></canvas>
-  <svg class="thread" id="thread" aria-hidden="true"></svg>
+  <svg class="thread" id="thread" preserveAspectRatio="none" aria-hidden="true"></svg>
 
   <!-- the card -->
   <section class="scene s-card" id="card" aria-label="Invitation">
@@ -38,29 +37,31 @@
       <p class="lead">You are invited to the engagement of</p>
       <h1 class="names"><span>Gaurav</span> <i>&amp;</i> <span>Snehal</span></h1>
     </div>
-    <img class="couple" src="assets/couple-card.webp" alt="Painted portrait of Gaurav in an ivory sherwani and Snehal in a rose pink ghagra, holding white flowers">
+    <img fetchpriority="high" class="couple" src="assets/couple-card.webp?v=3" alt="Painted portrait of Gaurav in an ivory sherwani and Snehal in a rose pink ghagra, holding white flowers">
   </section>
 
   <!-- the names -->
   <section class="scene s-names" id="names" aria-label="The couple">
-    <h2 class="full"><span class="w">Gaurav</span><span class="rest">Gangaram Gayake</span></h2>
+    <h2 class="full n1"><span>Gaurav</span></h2>
     <p class="amp" aria-label="and">&amp;</p>
-    <h2 class="full"><span class="w">Snehal</span><span class="rest">Shrikant Jadhav</span></h2>
+    <h2 class="full n2"><span>Snehal</span></h2>
   </section>
 
   <!-- the ring -->
   <section class="scene s-ring" id="ring" aria-label="The engagement">
-    <p class="say">invite you to join their<br>engagement ceremony</p>
-    <img class="rings-couple" src="assets/couple-ring.webp" alt="Gaurav places a ring on Snehal's finger">
+    <div class="heart"><canvas id="heart" aria-hidden="true"></canvas><img fetchpriority="low" id="heartArt" src="assets/heart.webp" alt="" aria-hidden="true"></div>
+    <p class="say">invite you to join<br>their engagement<br>ceremony</p>
+    <img fetchpriority="low" class="rings-couple" src="assets/couple-ring.webp?v=3" alt="Gaurav places a ring on Snehal's finger">
   </section>
 
   <!-- the date -->
   <section class="scene s-date" id="date" aria-label="Date and time">
-    <img class="vine vine-l" src="assets/vine.webp" alt="" aria-hidden="true">
-    <img class="vine vine-r" src="assets/vine.webp" alt="" aria-hidden="true">
+    <img fetchpriority="low" class="toran" src="assets/garland.webp" alt="" aria-hidden="true">
+    <img fetchpriority="low" class="vine vine-l" src="assets/vine.webp" alt="" aria-hidden="true">
+    <img fetchpriority="low" class="vine vine-r" src="assets/vine.webp" alt="" aria-hidden="true">
     <div class="date">
       <p class="day">Thursday</p>
-      <p class="num">31</p>
+      <p class="num"><span>3</span><span>1</span></p>
       <p class="month">December 2026</p>
       <p class="time">at 11:30 AM</p>
       <a class="btn quiet" href="assets/engagement.ics" download="Gaurav-Snehal-engagement.ics">Add to calendar</a>
@@ -71,16 +72,25 @@
   <section class="scene s-venue" id="venue" aria-label="Venue">
     <div class="mapbox" aria-hidden="true">
       <div class="tilt"><div class="map" id="map">
-        <img src="assets/map.webp" alt="">
+        <img fetchpriority="low" class="paper" src="assets/map.webp" alt="">
         <svg id="mapsvg" viewBox="0 0 1000 1500">
-          <path id="routeGlow" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-          <path id="route" fill="none" stroke="#b8952a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="routeAll" class="r-all"/><path id="routeGlow" class="r-glow"/><path id="route" class="r-gold"/>
           <circle id="stn" r="8" fill="#fff" stroke="#274b86" stroke-width="4"/>
-          <g id="pin"><circle r="58" fill="#fff" opacity=".75"/><image href="assets/flower-rose.webp" x="-46" y="-44" width="92" height="88"/></g>
         </svg>
-        <span class="tag t-town" style="left:15.5%;top:75.5%">Rahuri</span>
+        <span class="tag" style="left:15.5%;top:75.5%">Rahuri</span>
         <span class="tag t-stn">Rahuri railway station</span>
         <span class="tag t-river" style="left:81%;top:52.5%">Mula river</span>
+        <div id="trail"></div>
+        <img fetchpriority="low" class="hall" id="hall" src="assets/venue.webp" alt="">
+        <div class="arrive" id="arrive">
+          <i></i><i></i><i></i>
+          <svg viewBox="-40 -100 80 104">
+            <path class="a-pin" d="M0 0C-7 -19 -33 -34 -33 -62A33 33 0 0 1 33 -62C33 -34 7 -19 0 0Z"/>
+            <path class="a-arch" d="M-15 -46V-61C-15 -72 -7 -76 0 -83C7 -76 15 -72 15 -61V-46M-20 -46H20"/>
+            <path class="a-heart" d="M0 -51C-5 -56 -8 -59 -8 -62.5C-8 -67.5 -2 -68 0 -64C2 -68 8 -67.5 8 -62.5C8 -59 5 -56 0 -51Z"/>
+          </svg>
+        </div>
+        <img fetchpriority="low" class="car" id="car" src="assets/car.webp" alt="">
       </div></div>
     </div>
     <div class="place">
@@ -88,8 +98,8 @@
       <p>near Rahuri Station Road, Rahuri</p>
       <a class="btn" id="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Vyanktesh%20Resort%20%26%20Rooms%2C%20Station%20Road%2C%20Rahuri%2C%20Maharashtra%20413705">Get directions</a>
       <p class="hint">On Google Maps it is listed as Vyanktesh Resort &amp; Rooms</p>
+      <p class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
     </div>
-    <p class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
   </section>
 
   <!-- welcome -->
@@ -99,27 +109,36 @@
       <p class="names small"><span>Gaurav</span> <i>&amp;</i> <span>Snehal</span></p>
       <p class="when">Thursday, 31 December 2026<br>11:30 AM</p>
     </div>
-    <img class="namaste" src="assets/couple-namaste.webp" alt="Gaurav and Snehal in traditional Maharashtrian dress, greeting you with namaste">
+    <img fetchpriority="low" class="namaste" src="assets/couple-namaste.webp?v=3" alt="Gaurav and Snehal in traditional Maharashtrian dress, greeting you with namaste">
   </section>
 
   <!-- painted flowers in front of everything -->
   <div class="flora" aria-hidden="true">
-    <div class="ring-of-flowers"><img src="assets/wreath.webp" alt=""></div>
-    <div class="f f-meadow"><img src="assets/meadow.webp" alt=""></div>
-    <div class="f f-left"><img src="assets/left.webp" alt=""></div>
-    <div class="f f-right"><img src="assets/right.webp" alt=""></div>
+    <div class="ring-of-flowers"><img fetchpriority="high" src="assets/wreath.webp?v=3" alt=""></div>
+    <div class="f f-meadow"><img fetchpriority="high" src="assets/meadow.webp" alt=""></div>
+    <div class="f f-left"><img fetchpriority="high" src="assets/left.webp" alt=""></div>
+    <div class="f f-right"><img fetchpriority="high" src="assets/right.webp" alt=""></div>
   </div>
+  <div class="clouds" aria-hidden="true">
+    <img fetchpriority="low" class="c c1" src="assets/cloud-0.webp" alt=""><img fetchpriority="low" class="c c2" src="assets/cloud-1.webp" alt=""><img fetchpriority="low" class="c c3" src="assets/cloud-2.webp" alt=""><img fetchpriority="low" class="c c4" src="assets/cloud-0.webp" alt=""><img fetchpriority="low" class="c c5" src="assets/cloud-1.webp" alt="">
+  </div>
+  <div class="near" aria-hidden="true">
+    <img fetchpriority="low" class="g g1" src="assets/near-rose.webp" alt=""><img fetchpriority="low" class="g g2" src="assets/near-blue.webp" alt=""><img fetchpriority="low" class="g g3" src="assets/near-lily.webp" alt=""><img fetchpriority="low" class="g g4" src="assets/near-peach.webp" alt="">
+  </div>
+  <div class="fly fly-b" aria-hidden="true"><b></b><b></b></div>
+  <div class="fly fly-r" aria-hidden="true"><b></b><b></b></div>
 
-  <img class="rider" id="rider" src="assets/flower-rose.webp" alt="" aria-hidden="true">
-
-  <p class="scroll-hint" aria-hidden="true">Scroll to step inside</p>
   <a class="mini" id="mini" href="#venue">Venue</a>
+  <button class="cue" id="cue" type="button">
+    <span class="cue-text" id="cueText">Scroll to begin</span>
+    <span class="cue-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle id="cueBar" cx="30" cy="30" r="27" pathLength="100"/><g class="chev"><path d="M20 22l10 9 10-9"/><path d="M20 31l10 9 10-9"/></g></svg></span>
+  </button>
 </main>
 
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
 <script src="js/lenis.min.js"></script>
 <script src="js/map-data.js"></script>
-<script src="js/main.js"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>
