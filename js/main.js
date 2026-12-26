@@ -23,7 +23,7 @@
   const label = (b, t) => { b.setAttribute('aria-label', t); b.title = t; };
 
   const song = $('#song'), music = $('#music'), LOUD = .5; let wanted = false, fade = 0;
-  const volume = (to, ms, then) => { const id = ++fade, from = song.volume, t0 = performance.now(); (function step(t) { if (id !== fade) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); song.volume = from + (to - from) * k; k < 1 ? requestAnimationFrame(step) : then?.(); })(t0); };
+  const volume = (to, ms, then) => { const id = ++fade, from = song.volume, t0 = performance.now(); (function step(t) { if (id !== fade) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); song.volume = from + (to - from) * k; k < 1 ? requestAnimationFrame(step) : then && then(); })(t0); };
   const face = on => { music.classList.toggle('on', on); music.setAttribute('aria-pressed', on); label(music, on ? 'Pause music' : 'Play music'); };
   const play = async () => { wanted = true; face(true); fade++; if (song.error) song.load(); song.volume = .12;
     try { await song.play(); if (wanted) volume(LOUD, 1800); else song.pause(); }
@@ -45,7 +45,7 @@
   const tapped = new Promise(done => { const go = () => { play(); gate.classList.add('wait'); done(Promise.race([goFull().then(() => rest(420)).catch(() => {}), rest(1600)])); }; window.isReady = 1; window.isTapped ? go() : $('#open').addEventListener('click', go, { once: true }); });
 
   if (window.isLost && !document.documentElement.classList.contains('still')) return;   // the page is about to load again
-  if (document.documentElement.classList.contains('still')) {          // reduced motion: a calm page
+  if (document.documentElement.classList.contains('still')) {          // the simple page, chosen by the guest
     const fit = () => { const w = Math.min(560, W()), mw = w * 2.1, k = mw / 1000; mapEl.style.setProperty('--mw', mw);
       mapEl.style.transform = `translate(${w / 2 - VX * k}px,${w * .62 - VY * k}px)`; };
     fit(); addEventListener('resize', fit); tapped.then(() => { stage.inert = false; gate.classList.add('gone'); }); return;
@@ -53,7 +53,7 @@
 
   gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
   history.scrollRestoration = 'manual'; scrollTo(0, 0);
-  const lenis = new Lenis({ lerp: .09, wheelMultiplier: .9 }); lenis.stop();
+  const lenis = new Lenis({ lerp: .09, wheelMultiplier: .9, respectReducedMotion: false }); lenis.stop();
   const hold = e => e.preventDefault(), keys = e => { if (/^(Arrow|Page|Home|End)/.test(e.key) || (e.key === ' ' && e.target.id !== 'open')) e.preventDefault(); };
   ['touchmove', 'wheel'].forEach(n => gate.addEventListener(n, hold, { passive: false })); addEventListener('keydown', keys);
   lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
@@ -295,7 +295,7 @@
     const N = w < 700 ? 15 : 26, R = Math.random, P = Array.from({ length: N }, (_, i) => ({ x: R(), y: R(), z: .35 + R() * R() * 1.1, r: R() * 6.3, s: (R() - .5) * .9, f: R() * 6.3, i: i % 12 }));
     let push = 0, tx = 0, ty = 0, px = 0, py = 0;
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-    let b0 = null; addEventListener('deviceorientation', e => { if (e.gamma == null) return; b0 ??= e.beta; b0 += (e.beta - b0) * .01; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - b0) / 24)); });
+    let b0 = null; addEventListener('deviceorientation', e => { if (e.gamma == null) return; if (b0 == null) b0 = e.beta; b0 += (e.beta - b0) * .01; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - b0) / 24)); });
     gsap.ticker.add((t, dt) => {
       if (document.hidden) return; const s = Math.min(dt, 50) / 1000; push += ((lenis.velocity || 0) - push) * .08; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
       if (Math.abs(tx - px) + Math.abs(ty - py) > .004) { px += (tx - px) * .06; py += (ty - py) * .06; stage.style.setProperty('--px', px.toFixed(3)); stage.style.setProperty('--py', py.toFixed(3)); }
@@ -320,12 +320,12 @@
   $$('.stage img').forEach(i => { if (i.complete && !i.naturalWidth) again(i); });
   const first = $$('.wash,.couple,.f img').map(i => i.decode().catch(() => {}));
   Promise.race([Promise.all([...first, ...['40px "Great Vibes"', '20px Rosarivo'].map(f => document.fonts.load(f).catch(() => {}))]), rest(5000)]).then(async () => {
-    build(); air(); stage.classList.add('on'); try { sessionStorage.removeItem('gs-tries'); } catch {}
+    build(); air(); stage.classList.add('on'); try { sessionStorage.removeItem('gs-tries'); } catch (e) {}
     song.preload = 'auto';
     // unpack the later pictures quietly, one after another, so no scene stutters when it arrives
     (async () => { for (const i of $$('.stage img')) { i.decoding = 'sync'; await i.decode().catch(() => {}); } })();
     let t, z;
-    const fresh = () => { if (W() === wide && H() === view.h) return; t?.progress(1); const p = now; build(); ScrollTrigger.refresh(); __film.seek(p); };
+    const fresh = () => { if (W() === wide && H() === view.h) return; t && t.progress(1); const p = now; build(); ScrollTrigger.refresh(); __film.seek(p); };
     // turning the phone or going full screen rebuilds the film and returns to the same moment; the address bar changes nothing
     new ResizeObserver(() => { clearTimeout(z); z = setTimeout(fresh, 160); }).observe(screenBox);
     window.__film = { now: () => tl.time(), seek: p => lenis.scrollTo(p / 100 * (ScrollTrigger.maxScroll(window) - 90), { immediate: true, force: true }) };
@@ -350,5 +350,6 @@
       .to(FLY, { on: 1, duration: 2.6, stagger: .25, ease: 'power2.inOut' }, 1.5)
       .to([cue, '.tool'], { opacity: 1, duration: .8 }, 2.3);
     const skip = () => { if (scrollY > 8) { t.progress(1); intro = 1; removeEventListener('scroll', skip); } }; addEventListener('scroll', skip, { passive: true });
-  });
+  }).catch(e => { console.error(e); simple(); });   // whatever goes wrong, the guest still gets an invitation
+  window.isFilm = 1;
 })();

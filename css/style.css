@@ -26,13 +26,13 @@ a{color:inherit}
 .film .scene,.film .flora,.film .clouds,.film .near,#screen{bottom:auto!important;height:calc(var(--h)*100)}
 #screen{position:absolute;left:0;top:0;width:100%;visibility:hidden;pointer-events:none}
 .film .stage.on{opacity:1}
-.film .scene{position:absolute;inset:0;visibility:hidden;will-change:transform,opacity}
+.film .scene{position:absolute;top:0;right:0;bottom:0;left:0;visibility:hidden;will-change:transform,opacity}
 
 /* sky */
-.sky,.sky img,.flora,.clouds,.near{position:absolute;inset:0}
+.sky,.sky img,.flora,.clouds,.near{position:absolute;top:0;right:0;bottom:0;left:0}
 .sky img{width:100%;height:100%;object-fit:cover}
 .film .sky{translate:calc(var(--px)*var(--u)*-.8) calc(var(--py)*var(--u)*-.8)}
-.film .sky img{inset:-2%;width:104%;height:104%}
+.film .sky img{top:-2%;right:-2%;bottom:-2%;left:-2%;width:104%;height:104%}
 .hills{opacity:0;will-change:transform}
 
 /* words */
@@ -53,8 +53,8 @@ a{color:inherit}
 .amp{position:absolute;left:50%;top:calc(var(--h)*47);width:calc(var(--u)*26);height:calc(var(--u)*26);margin:calc(var(--u)*-13);display:grid;place-items:center;font-family:var(--script);color:var(--gold);font-size:calc(var(--u)*17);line-height:1;padding-bottom:calc(var(--u)*1)}
 
 /* the heart is 1024 x 1536 with its own centre line exactly in the middle */
-.heart{position:absolute;left:50%;top:calc(var(--h)*20 - var(--u)*18);width:calc(var(--u)*115);aspect-ratio:2/3;margin-left:calc(var(--u)*-57.5);transform-origin:50% 45%;will-change:transform,opacity}
-.heart canvas,.heart img{position:absolute;inset:0;width:100%;height:100%}
+.heart{position:absolute;left:50%;top:calc(var(--h)*20 - var(--u)*18);width:calc(var(--u)*115);height:calc(var(--u)*172.5);margin-left:calc(var(--u)*-57.5);transform-origin:50% 45%;will-change:transform,opacity}
+.heart canvas,.heart img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .film .heart img{display:none}
 /* the two garlands end behind the couple instead of hanging below them */
 .film .heart canvas{-webkit-mask:linear-gradient(#000 70%,#0000 79%);mask:linear-gradient(#000 70%,#0000 79%)}
@@ -79,10 +79,10 @@ a{color:inherit}
 a:focus-visible,button:focus-visible{outline:3px solid var(--navy);outline-offset:4px;border-radius:99px}
 
 /* map */
-.mapbox{position:absolute;inset:0;overflow:hidden;perspective:1100px;-webkit-mask:linear-gradient(#0000 0,#000 9%,#000 52%,#0000 67%);mask:linear-gradient(#0000 0,#000 9%,#000 52%,#0000 67%)}
-.tilt{position:absolute;inset:0;transform-origin:50% 40%;will-change:transform}
-.map{position:absolute;left:0;top:0;width:calc(var(--mw,1000)*1px);aspect-ratio:2/3;transform-origin:0 0;will-change:transform}
-.map>.paper,.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;perspective:1100px;-webkit-mask:linear-gradient(#0000 0,#000 9%,#000 52%,#0000 67%);mask:linear-gradient(#0000 0,#000 9%,#000 52%,#0000 67%)}
+.tilt{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:50% 40%;will-change:transform}
+.map{position:absolute;left:0;top:0;width:calc(var(--mw,1000)*1px);height:calc(var(--mw,1000)*1.5px);transform-origin:0 0;will-change:transform}
+.map>.paper,.map>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .map>svg{overflow:visible}
 /* the paper's edges melt into the pink behind it */
 .film .map>.paper,.film .map>svg{-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(#0000,#000 7%,#000 90%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000) intersect,linear-gradient(#0000,#000 7%,#000 90%,#0000)}
@@ -135,7 +135,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--navy);outline-offse
 .f-left{left:-1vw;top:calc(var(--u)*-1.6);width:max(calc(var(--u)*50),21vw);transform-origin:0 0}
 .f-right{right:-1vw;top:calc(var(--u)*-1.6);width:max(calc(var(--u)*50),21vw);transform-origin:100% 0}
 .f-meadow{left:50%;bottom:calc(var(--u)*-2);width:max(calc(var(--u)*138),104vw);margin-left:calc(max(var(--u)*138,104vw)*-.5);transform-origin:50% 100%}
-.ring-of-flowers{position:absolute;inset:0;visibility:hidden;will-change:transform,opacity}
+.ring-of-flowers{position:absolute;top:0;right:0;bottom:0;left:0;visibility:hidden;will-change:transform,opacity}
 .ring-of-flowers img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:140vw;height:calc(var(--h)*134)}
 .film .f-left img{animation:sway 9s ease-in-out infinite alternate;transform-origin:0 0}
 .film .f-right img{animation:sway 9s ease-in-out infinite alternate-reverse;transform-origin:100% 0}
@@ -157,15 +157,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--navy);outline-offse
 @keyframes flapL{from{transform:rotateY(8deg)}to{transform:rotateY(68deg)}}
 @keyframes flapR{from{transform:rotateY(-8deg)}to{transform:rotateY(-68deg)}}
 
-.thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.thread{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.petals{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
 
 /* scroll cue: one gold ring that also shows how much is still to come */
 /* the controls sit at the bottom of the visible screen; --drop follows the address bar */
 .cue,.tool,.note{bottom:auto;top:calc(var(--h)*100 + var(--drop,0px) - var(--bar) - 42px);transition:top .35s}
 .tool{position:absolute;width:46px;height:46px;translate:0 -50%;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px var(--gold),0 4px 20px -4px rgba(109,42,53,.5);color:var(--wine);cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent}
 .tool svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tool::after{content:"";position:absolute;inset:-4px}
+.tool::after{content:"";position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px}
 .t-music{left:14px} .t-full{right:14px}
 .t-music .bars{display:none} .t-music.on .bars{display:block} .t-music.on .notes{display:none}
 .bars path{transform-origin:50% 50%;animation:bar 1.1s ease-in-out infinite alternate}
@@ -245,7 +245,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--navy);outline-offse
 .g-names i{font-style:normal;font-size:.75em;color:var(--gold)}
 .g-line{position:absolute;left:0;right:0;top:calc(var(--h)*52 + var(--s)*.5 + var(--u)*5);text-align:center;font-size:calc(var(--u)*5);line-height:1.4}
 .g-open{position:absolute;left:50%;top:calc(var(--h)*52);width:calc(var(--s)*.41);height:calc(var(--s)*.41);margin:calc(var(--s)*-.205);padding:0 0 .1em;border:0;border-radius:50%;background:radial-gradient(circle at 38% 30%,#a9505c,var(--wine) 62%,#7a313b);color:#fff;font:calc(var(--s)*.062)/1.28 var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 calc(var(--s)*.014) var(--wine),inset 0 0 0 calc(var(--s)*.019) #e3c774,0 .5em 1.5em -.4em rgba(109,42,53,.7);transition:background .3s}
-.g-open::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--gold);opacity:0}
+.g-open::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:1.5px solid var(--gold);opacity:0}
 .gate .g-open:focus-visible{border-radius:50%}
 .film .g-open::before{animation:call 2.8s 3.6s ease-out infinite}
 @keyframes call{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.34);opacity:0}}
@@ -256,6 +256,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--navy);outline-offse
 .film .g-names,.film .g-line{animation:rise 1.4s .3s ease-out both} .film .g-line{animation-delay:1.7s}
 .film .g-open{animation:rise 1.1s .9s ease-out both}
 @keyframes rise{from{opacity:0;translate:0 12px}}
+/* offered only on phones that ask websites for less movement */
+.g-calm{display:none;position:absolute;left:0;right:0;top:calc(var(--h)*100 - var(--u)*4.2 - var(--bar) - 50px);width:max-content;margin:auto;padding:12px;font-size:13.5px;line-height:1.3;text-underline-offset:.2em}
+@media (prefers-reduced-motion:reduce){.film .g-calm{display:block}}
 /* the wait after the tap, if pictures are still on their way */
 .gate.wait .g-open{pointer-events:none} .gate.wait .g-open::before{animation:call 1.1s ease-out infinite}
 
@@ -266,7 +269,7 @@ html.still body{background:url(../assets/wash.webp?v=3) center/cover fixed}
 .still .scene{position:relative;padding:calc(var(--u)*12) 0;text-align:center;overflow:hidden}
 .still .scene>*,.still .card-words,.still .end-words{position:relative!important;inset:auto!important;transform:none!important;margin-inline:auto!important}
 .still .scene>img{width:auto;max-width:80%;height:auto;max-height:80vh}
-.still .s-ring .heart{position:absolute!important;left:0!important;right:0!important;top:0!important;width:100%}
+.still .s-ring .heart{height:auto;position:absolute!important;left:0!important;right:0!important;top:0!important;width:100%}
 .still .s-ring .say{padding-top:calc(var(--u)*26);margin-bottom:calc(var(--u)*8)}
 .still .amp{margin:0 auto}
 .still .mapbox{height:calc(var(--u)*110)}
@@ -277,3 +280,10 @@ html.still body{background:url(../assets/wash.webp?v=3) center/cover fixed}
 .still .t-music{position:fixed;opacity:1;top:auto;bottom:16px;translate:none;z-index:2} .still .bars path{animation:none}
 .still .note{position:fixed;top:auto;bottom:74px;translate:-50% 0}
 .still .gate{transition:opacity .5s,visibility .5s} .still .gate.gone{opacity:0;visibility:hidden}
+
+/* browsers from before 2022 that lack the separate translate property */
+@supports not (translate:0 1px){
+  .tool{margin-top:-23px} .note{transform:translate(-50%,calc(-100% - 38px))}
+  .film .ring-of-flowers img{left:calc(50% - 70vw);top:calc(50% - var(--h)*67)}
+  .still .t-music{margin-top:0} .still .note{transform:translate(-50%,0)}
+}
