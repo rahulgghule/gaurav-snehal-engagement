@@ -17,16 +17,45 @@
     arrive.style.left = VX / 10 + '%'; arrive.style.top = (HALL.y - HALL.h + 10) / 15 + '%'; };
   seat(); hall.addEventListener('load', seat);
 
+  /* ---------- music, full screen, and the closed card ---------- */
+  const rest = ms => new Promise(f => setTimeout(f, ms));
+  const note = $('#note'); let noteT; const say = t => { note.textContent = t; note.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => note.classList.remove('on'), 4200); };
+  const label = (b, t) => { b.setAttribute('aria-label', t); b.title = t; };
+
+  const song = $('#song'), music = $('#music'), LOUD = .5; let wanted = false, fade = 0;
+  const volume = (to, ms, then) => { const id = ++fade, from = song.volume, t0 = performance.now(); (function step(t) { if (id !== fade) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); song.volume = from + (to - from) * k; k < 1 ? requestAnimationFrame(step) : then?.(); })(t0); };
+  const face = on => { music.classList.toggle('on', on); music.setAttribute('aria-pressed', on); label(music, on ? 'Pause music' : 'Play music'); };
+  const play = async () => { wanted = true; face(true); fade++; if (song.error) song.load(); song.volume = .12;
+    try { await song.play(); if (wanted) volume(LOUD, 1800); else song.pause(); }
+    catch (e) { if (e.name === 'AbortError') return; face(wanted = false); if (e.name !== 'NotAllowedError') say('The music could not be loaded. Please try again.'); } };
+  const hush = () => { face(wanted = false); volume(0, 450, () => song.pause()); };
+  music.addEventListener('click', () => wanted ? hush() : play());
+  // quiet while the page is out of sight, and on again when the guest returns
+  document.addEventListener('visibilitychange', () => { if (!wanted) return; document.hidden ? song.pause() : song.play().catch(() => face(wanted = false)); });
+  song.addEventListener('pause', () => { if (!document.hidden && wanted && !song.ended) face(wanted = false); });
+
+  const full = $('#full'), root = document.documentElement, ask = root.requestFullscreen || root.webkitRequestFullscreen, inFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const goFull = async () => { if (!ask) throw 0; await ask.call(root, { navigationUI: 'hide' }); };
+  full.addEventListener('click', () => inFull() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+    : goFull().catch(() => say('This browser has no full screen. Scroll a little and its bars will tuck away.')));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { const on = !!inFull(); full.classList.toggle('on', on); label(full, on ? 'Leave full screen' : 'Full screen'); }));
+
+  // one tap on the seal: the music starts, the screen fills (where the browser allows it), the card opens
+  const gate = $('#gate'); stage.inert = true;
+  const tapped = new Promise(done => { const go = () => { play(); gate.classList.add('wait'); done(Promise.race([goFull().then(() => rest(420)).catch(() => {}), rest(1600)])); }; window.isReady = 1; window.isTapped ? go() : $('#open').addEventListener('click', go, { once: true }); });
+
   if (window.isLost && !document.documentElement.classList.contains('still')) return;   // the page is about to load again
   if (document.documentElement.classList.contains('still')) {          // reduced motion: a calm page
     const fit = () => { const w = Math.min(560, W()), mw = w * 2.1, k = mw / 1000; mapEl.style.setProperty('--mw', mw);
       mapEl.style.transform = `translate(${w / 2 - VX * k}px,${w * .62 - VY * k}px)`; };
-    fit(); addEventListener('resize', fit); return;
+    fit(); addEventListener('resize', fit); tapped.then(() => { stage.inert = false; gate.classList.add('gone'); }); return;
   }
 
   gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
   history.scrollRestoration = 'manual'; scrollTo(0, 0);
-  const lenis = new Lenis({ lerp: .09, wheelMultiplier: .9 });
+  const lenis = new Lenis({ lerp: .09, wheelMultiplier: .9 }); lenis.stop();
+  const hold = e => e.preventDefault(), keys = e => { if (/^(Arrow|Page|Home|End)/.test(e.key) || (e.key === ' ' && e.target.id !== 'open')) e.preventDefault(); };
+  ['touchmove', 'wheel'].forEach(n => gate.addEventListener(n, hold, { passive: false })); addEventListener('keydown', keys);
   lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 
   const thread = $('#thread'), mini = $('#mini'), cue = $('#cue'), cueText = $('#cueText'), cueBar = $('#cueBar');
@@ -122,16 +151,17 @@
   }
 
   /* ---------- the drive ---------- */
-  const STOP = .972, crumbs = [];
+  const ZOOM = .6, STOP = .972, crumbs = [];
   for (let i = 0; i < 18; i++) { const t = .03 + i * .05, q = route.getPointAtLength(t * routeLen), im = new Image(); im.src = `assets/petal-${i % 12}.webp`; im.alt = '';
     im.style.left = (q.x + (i * 37 % 26) - 13) / 10 + '%'; im.style.top = (q.y + (i * 53 % 24) - 9) / 15 + '%'; im.style.transform = 'scale(0)'; trail.append(im); crumbs.push({ im, t, r: i * 71 }); }
   function moveMap(p) {
-    const { w, h, u } = view, low0 = w > h, base = low0 ? 165 * u : Math.max(165 * u, w * 1.04), k0 = base / 1000, low = Math.max(low0 ? 1.15 : w / 1000 / k0, h * .68 / 1500 / k0, .66);
+    const { w, h, u } = view, low0 = w > h, base = low0 ? 165 * u : Math.max(165 * u, w * 1.04), k0 = base / 1000, low = low0 ? .8 : .78;
     const m = glide(part(p, 67.5, 78)) * STOP, s = m * routeLen, pt = route.getPointAtLength(s), a = route.getPointAtLength(Math.max(0, s - 16)), b = route.getPointAtLength(Math.min(routeLen, s + 16));
-    const near = glide(part(p, 64.5, 68.5)), home = glide(part(p, 74.5, 79.5)), z = mix(mix(low, 1.62, near), 1.42, home);
+    const near = glide(part(p, 64.5, 68.5)), home = glide(part(p, 74.5, 79.5)), z = mix(mix(low, 1.62 * ZOOM, near), 1.42 * ZOOM, home);
     const X = mix(mix(470, pt.x + 30, near), VX, home), Y = mix(mix(690, pt.y - 20, near), HALL.y - HALL.h * .62, home), k = k0 * z;
-    // never let the paper's edge enter the screen
-    const x = low0 ? w / 2 - X * k : Math.min(0, Math.max(w - 1000 * k, w / 2 - X * k)), y = Math.min(0, Math.max(h * .68 - 1500 * k, h * .345 - Y * k));
+    // the paper stays inside the screen when it is smaller, and covers it when it is larger; its edges melt into the background
+    const within = (v, room) => Math.min(Math.max(0, room), Math.max(Math.min(0, room), v));
+    const x = low0 ? w / 2 - X * k : within(w / 2 - X * k, w - 1000 * k), y = within(h * .345 - Y * k, h * .64 - 1500 * k);
     mapEl.style.transform = `translate3d(${x}px,${y}px,0) scale(${z / 1.4})`;
     const dash = `${s} ${routeLen + 20}`; route.style.strokeDasharray = glow.style.strokeDasharray = dash;
     const q = k0 * 1.4, cw = 82 * q, tilt = Math.max(-24, Math.min(20, Math.atan2(b.y - a.y, b.x - a.x) * 57.3)), hop = Math.abs(Math.sin(s / 7)) * 1.6 * q * (m > 0 && m < STOP);
@@ -279,32 +309,8 @@
     });
   }
 
-  /* ---------- the buttons ---------- */
   const drop = () => { const extra = Math.min(Math.max(0, innerHeight - H()), 120); stage.style.setProperty('--drop', extra + 'px'); };
   drop(); addEventListener('resize', drop);
-  const note = $('#note'); let noteT; const say = t => { note.textContent = t; note.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => note.classList.remove('on'), 4200); };
-
-  // music: starts softly with the first tap (browsers allow no sound before one), then the button decides
-  const song = $('#song'), music = $('#music'), LOUD = .55; let wanted = null, fade;
-  const label = (b, t) => { b.setAttribute('aria-label', t); b.title = t; };
-  const face = on => { music.classList.toggle('on', on); music.setAttribute('aria-pressed', on); label(music, on ? 'Pause music' : 'Play music'); };
-  const play = async () => { wanted = true; face(true); fade?.kill(); try { if (song.error) song.load(); song.volume = 0; await song.play(); if (!wanted) return song.pause(); fade = gsap.to(song, { volume: LOUD, duration: 2.5 }); }
-    catch (e) { if (e.name === 'AbortError') return; face(false); wanted = null; if (e.name !== 'NotAllowedError') say('The music could not be loaded. Please try again.'); } };
-  const hush = () => { wanted = false; face(false); fade?.kill(); fade = gsap.to(song, { volume: 0, duration: .5, onComplete: () => song.pause() }); };
-  music.addEventListener('click', () => wanted ? hush() : play());
-  addEventListener('click', e => { if (wanted === null && !e.target.closest('#music,.scene a')) play(); });
-  document.addEventListener('visibilitychange', () => { if (!wanted) return; document.hidden ? song.pause() : song.play().catch(() => { wanted = null; face(false); }); });
-  song.addEventListener('pause', () => { if (!document.hidden && wanted) { wanted = false; face(false); } });
-
-  // full screen, where the browser has it
-  const full = $('#full'), root = document.documentElement, ask = root.requestFullscreen || root.webkitRequestFullscreen, inFull = () => document.fullscreenElement || document.webkitFullscreenElement;
-  const NO = 'This browser has no full screen. Scroll a little and its bars will tuck away.';
-  full.addEventListener('click', async () => {
-    if (inFull()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    if (!ask) return say(NO); try { await ask.call(root, { navigationUI: 'hide' }); } catch { say(NO); }
-  });
-  const fullFace = () => { const on = !!inFull(); full.classList.toggle('on', on); label(full, on ? 'Leave full screen' : 'Full screen'); };
-  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, fullFace));
 
   /* ---------- opening ---------- */
   // a picture lost on a weak signal is asked for again, up to four times
@@ -313,9 +319,28 @@
   stage.addEventListener('error', e => { if (e.target.tagName === 'IMG') again(e.target); }, true);
   $$('.stage img').forEach(i => { if (i.complete && !i.naturalWidth) again(i); });
   const first = $$('.wash,.couple,.f img').map(i => i.decode().catch(() => {}));
-  Promise.race([Promise.all([...first, ...['40px "Great Vibes"', '20px Rosarivo'].map(f => document.fonts.load(f).catch(() => {}))]), new Promise(r => setTimeout(r, 5000))]).then(() => {
-    build(); air(); stage.classList.add('on'); try { sessionStorage.removeItem('gs-tries'); } catch {} document.documentElement.classList.add('open');
-    const o = { v: 0 }, t = gsap.timeline();
+  Promise.race([Promise.all([...first, ...['40px "Great Vibes"', '20px Rosarivo'].map(f => document.fonts.load(f).catch(() => {}))]), rest(5000)]).then(async () => {
+    build(); air(); stage.classList.add('on'); try { sessionStorage.removeItem('gs-tries'); } catch {}
+    song.preload = 'auto';
+    // unpack the later pictures quietly, one after another, so no scene stutters when it arrives
+    (async () => { for (const i of $$('.stage img')) { i.decoding = 'sync'; await i.decode().catch(() => {}); } })();
+    let t, z;
+    const fresh = () => { if (W() === wide && H() === view.h) return; t?.progress(1); const p = now; build(); ScrollTrigger.refresh(); __film.seek(p); };
+    // turning the phone or going full screen rebuilds the film and returns to the same moment; the address bar changes nothing
+    new ResizeObserver(() => { clearTimeout(z); z = setTimeout(fresh, 160); }).observe(screenBox);
+    window.__film = { now: () => tl.time(), seek: p => lenis.scrollTo(p / 100 * (ScrollTrigger.maxScroll(window) - 90), { immediate: true, force: true }) };
+
+    await await tapped; clearTimeout(z); fresh(); scrollTo(0, 0);
+    // the seal gives way, the drawing splits, and the two doors swing toward the guest
+    gate.classList.remove('wait'); gate.classList.add('opening'); stage.inert = false;
+    gsap.timeline({ onComplete() { gate.remove(); gsap.set(stage, { clearProps: 'transform,willChange' }); } })
+      .to('#open', { scale: .9, duration: .16, ease: 'power1.out' }, 0).to('#open', { scale: 1.7, autoAlpha: 0, duration: .55, ease: 'power2.in' }, .16)
+      .to('.gate .wreath', { scale: 1.06, duration: .7, ease: 'sine.inOut' }, .1)
+      .to('.l-left', { rotationY: -118, duration: 2.3, ease: 'power2.inOut' }, .55).to('.l-right', { rotationY: 118, duration: 2.3, ease: 'power2.inOut' }, .55)
+      .to('.leaf', { opacity: 0, duration: .5, ease: 'none' }, 2.1)
+      .fromTo(stage, { scale: 1.12, transformOrigin: '50% 40%' }, { scale: 1, duration: 2.6, ease: 'power2.out' }, .55);
+    gsap.delayedCall(1.9, () => { lenis.start(); removeEventListener('keydown', keys); });
+    const o = { v: 0 }; intro = 0; t = gsap.timeline({ delay: .75 });
     t.to(o, { v: 1, duration: 2.6, ease: 'power2.inOut', onUpdate() { intro = o.v; moveLines(now); } }, 0)
       .from('.f-left img', { xPercent: -45, yPercent: -30, scale: .7, opacity: 0, duration: 1.9, ease: 'power3.out' }, .35)
       .from('.f-right img', { xPercent: 45, yPercent: -30, scale: .7, opacity: 0, duration: 1.9, ease: 'power3.out' }, .35)
@@ -324,11 +349,6 @@
       .from('.card-words .lead,.card-words .names span,.card-words .names i', { y: 26, opacity: 0, duration: 1.1, stagger: .16, ease: 'power3.out' }, 1.35)
       .to(FLY, { on: 1, duration: 2.6, stagger: .25, ease: 'power2.inOut' }, 1.5)
       .to([cue, '.tool'], { opacity: 1, duration: .8 }, 2.3);
-    // unpack the later pictures quietly, one after another, so no scene stutters when it arrives
-    (async () => { for (const i of $$('.stage img')) { i.decoding = 'sync'; await i.decode().catch(() => {}); } })();
     const skip = () => { if (scrollY > 8) { t.progress(1); intro = 1; removeEventListener('scroll', skip); } }; addEventListener('scroll', skip, { passive: true });
-    // turning the phone or going full screen rebuilds the film and returns to the same moment; the address bar changes nothing
-    let z; new ResizeObserver(() => { clearTimeout(z); z = setTimeout(() => { if (W() !== wide || H() !== view.h) { const p = now; build(); ScrollTrigger.refresh(); __film.seek(p); } else { drawLines(); tick(); } }, 160); }).observe(screenBox);
-    window.__film = { now: () => tl.time(), seek: p => lenis.scrollTo(p / 100 * (ScrollTrigger.maxScroll(window) - 90), { immediate: true, force: true }) };
   });
 })();
